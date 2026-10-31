@@ -555,43 +555,6 @@ input[type=checkbox]{position:absolute;opacity:0;width:0;height:0;}
       </div>
     </div>
     <div class="card">
-      <div class="card-header"><div class="ch-icon">✡️</div><div><h2>מסך שבת קודש</h2><p>מוצג בשישי ושבת — פרשה, הפטרה וזמנים</p></div></div>
-      <div class="card-body">
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:14px;">
-          <div><div style="font-weight:700;font-size:.95rem;" id="shabbatScreenLabel">טוען...</div></div>
-          <label style="display:flex;align-items:center;gap:10px;cursor:pointer;">
-            <div class="toggle-wrap" id="shabbatScreenToggle" onclick="toggleShabbatScreen()"><div class="toggle-knob" id="shabbatScreenKnob"></div></div>
-            <span id="shabbatScreenTxt" style="font-weight:800;font-size:1rem;">כבוי</span>
-          </label>
-        </div>
-        <div class="field">
-          <label>📤 העלאת תמונת רקע</label>
-          <input type="file" id="shabbat-bg-file" accept="image/*" onchange="uploadShabbatBgToImgBB(this)" style="width:100%;padding:8px;border:2px dashed var(--border);border-radius:10px;background:#fafaf8;cursor:pointer;">
-          <div id="shabbat-bg-upload-status" style="font-size:.8rem;color:var(--muted);margin-top:4px;display:none;"></div>
-        </div>
-        <div class="field">
-          <label>תמונת רקע (URL ישיר)</label>
-          <input type="url" id="shabbat-bg-url" placeholder="https://..." oninput="previewShabbatBg(this.value)">
-        </div>
-        <div id="shabbat-bg-preview" style="display:none;margin:8px 0;border-radius:10px;overflow:hidden;max-height:120px;">
-          <img id="shabbat-bg-img" style="width:100%;height:120px;object-fit:cover;" onerror="this.parentElement.style.display='none'">
-        </div>
-        <div style="height:1px;background:linear-gradient(90deg,transparent,var(--border),transparent);margin:12px 0;"></div>
-        <div class="sub-label">כיוונון מיקום הטקסט על גבי התמונה (% ריווח)</div>
-        <div class="prayer-grid">
-          <div class="field"><label>ריווח מלמעלה %</label><input type="number" id="sh-pad-top" value="28" min="0" max="80" style="width:80px;"></div>
-          <div class="field"><label>ריווח מימין %</label><input type="number" id="sh-pad-right" value="8" min="0" max="80" style="width:80px;"></div>
-          <div class="field"><label>ריווח מלמטה %</label><input type="number" id="sh-pad-bottom" value="14" min="0" max="80" style="width:80px;"></div>
-          <div class="field"><label>ריווח משמאל %</label><input type="number" id="sh-pad-left" value="35" min="0" max="80" style="width:80px;"></div>
-        </div>
-        <div style="display:flex;gap:10px;margin-top:8px;">
-          <button class="btn btn-primary" onclick="saveShabbatScreenSettings()" style="flex:1;">💾 שמור</button>
-          <button class="btn btn-ghost" onclick="clearShabbatBg()" style="width:80px;">🗑 הסר</button>
-          <button class="btn btn-open" onclick="window.open('index.html?previewH=1','_blank')" style="width:auto;padding:9px 16px;font-size:.85rem;" title="פתח תצוגה מקדימה של מסך H">👁 תצוגה</button>
-        </div>
-      </div>
-    </div>
-    <div class="card">
       <div class="card-header"><div class="ch-icon">📚</div><div><h2>מסך הלכה יומית</h2><p>הדלק/כבה את מסך G (Sefaria API)</p></div></div>
       <div class="card-body" style="display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;">
         <div><div style="font-weight:700;font-size:.95rem;" id="halakhaScreenLabel">טוען...</div></div>
@@ -609,6 +572,58 @@ input[type=checkbox]{position:absolute;opacity:0;width:0;height:0;}
           <div class="toggle-wrap" id="aliyotToggleWrap" onclick="toggleAliyotScreen()"><div class="toggle-knob" id="aliyotToggleKnob"></div></div>
           <span id="aliyotToggleTxt" style="font-weight:800;font-size:1rem;">כבוי</span>
         </label>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header"><div class="ch-icon">🕯️</div><div><h2>מסך שבת קודש (H)</h2><p>הדלק/כבה את מסך נתוני השבת — יוצג בשישי ושבת בלבד</p></div></div>
+      <div class="card-body">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:18px;">
+          <div><div style="font-weight:700;font-size:.95rem;" id="shabbatHScreenLabel">טוען...</div></div>
+          <label style="display:flex;align-items:center;gap:10px;cursor:pointer;">
+            <div class="toggle-wrap" id="shabbatHToggleWrap" onclick="toggleShabbatHScreen()"><div class="toggle-knob" id="shabbatHToggleKnob"></div></div>
+            <span id="shabbatHTxt" style="font-weight:800;font-size:1rem;">כבוי</span>
+          </label>
+        </div>
+        <div style="font-weight:700;font-size:.9rem;margin-bottom:10px;color:var(--primary-dark);">מיקום נתונים (% מהמסך)</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+          <div class="field"><label>פרשת השבוע — למעלה %</label><input type="number" id="shH-parasha-top" min="0" max="100" placeholder="20"></div>
+          <div class="field"><label>פרשת השבוע — שמאל %</label><input type="number" id="shH-parasha-left" min="0" max="100" placeholder="50"></div>
+          <div class="field"><label>הפטרה — למעלה %</label><input type="number" id="shH-haftara-top" min="0" max="100" placeholder="42"></div>
+          <div class="field"><label>הפטרה — שמאל %</label><input type="number" id="shH-haftara-left" min="0" max="100" placeholder="50"></div>
+          <div class="field"><label>כניסת שבת — למעלה %</label><input type="number" id="shH-candles-top" min="0" max="100" placeholder="65"></div>
+          <div class="field"><label>כניסת שבת — שמאל %</label><input type="number" id="shH-candles-left" min="0" max="100" placeholder="28"></div>
+          <div class="field"><label>יציאת שבת — למעלה %</label><input type="number" id="shH-havdalah-top" min="0" max="100" placeholder="65"></div>
+          <div class="field"><label>יציאת שבת — שמאל %</label><input type="number" id="shH-havdalah-left" min="0" max="100" placeholder="72"></div>
+        </div>
+        <button class="btn btn-primary" onclick="saveShabbatHSettings()" style="margin-top:14px;">💾 שמור הגדרות מסך H</button>
+
+        <div class="field" style="margin-top:18px;">
+          <div class="divider" style="margin:4px 0 14px;"></div>
+          <div class="esec">🖼 תמונת רקע למסך</div>
+          <div class="img-tabs">
+            <div class="itab active" data-itab="url-shHbg">🔗 URL רקע</div>
+            <div class="itab" data-itab="up-shHbg">⬆️ העלאת רקע</div>
+          </div>
+          <div class="ipanel active" id="ipanel-url-shHbg">
+            <input type="url" id="shH-bg-url" placeholder="https://... תמונה לרקע">
+            <div id="shH-bg-url-preview" class="bg-prev"></div>
+          </div>
+          <div class="ipanel" id="ipanel-up-shHbg">
+            <input type="file" id="shH-bg-file" accept="image/*" style="display:none;">
+            <button class="btn btn-ghost" style="width:100%;padding:10px;" onclick="document.getElementById('shH-bg-file').click()">📁 בחר תמונת רקע</button>
+            <div style="font-size:.72rem;color:var(--muted);margin-top:4px;">מועלה אוטומטית ל-ImgBB</div>
+            <div id="shH-bg-upload-preview" class="bg-prev"></div>
+            <div id="shH-upload-status" style="font-size:.75rem;color:var(--muted);margin-top:5px;"></div>
+          </div>
+          <div style="margin-top:12px;">
+            <label>כהות רקע: <span id="shH-dim-val">0</span>%</label>
+            <input type="range" id="shH-bg-dim" min="0" max="90" value="0" oninput="document.getElementById('shH-dim-val').textContent=this.value">
+          </div>
+        </div>
+        <div style="display:flex;gap:10px;margin-top:10px;">
+          <button class="btn btn-primary" onclick="saveShabbatHBg()" style="flex:1;">💾 שמור רקע</button>
+          <button class="btn btn-ghost" onclick="clearShabbatHBg()" style="width:90px;">🗑 הסר</button>
+        </div>
       </div>
     </div>
     <div class="card">
@@ -890,7 +905,7 @@ onSnapshot(doc(db,'settings','display'),snap=>{
   applyThemeUi(d.colorTheme||'dark');
   applyAliyotUi(d.aliyotActive!==false);
   applyHalakhaUi(d.halakhaActive!==false);
-  applyShabbatScreenUi(d.shabbatScreenActive!==false, d.shabbatScreenBg||'', d.shabbatPad);
+  applyShabbatHUi(d.shabbatHScreenActive!==false, d);
   buildCycleRows(d);
   // Load omer bg
   if(d.omerBgUrl !== undefined){
@@ -1538,108 +1553,6 @@ window.deleteAliya = async id => {
   catch(e){ toast('שגיאה','err'); }
 };
 
-// ── Screen H — שבת קודש ──
-let _shabbatScreenActive = true;
-
-function applyShabbatScreenUi(active, bgUrl, pad){
-  _shabbatScreenActive = active;
-  const wrap = document.getElementById('shabbatScreenToggle');
-  const txt  = document.getElementById('shabbatScreenTxt');
-  const lbl  = document.getElementById('shabbatScreenLabel');
-  if(wrap) wrap.classList.toggle('on', active);
-  if(txt){ txt.textContent=active?'פעיל':'כבוי'; txt.style.color=active?'#2e7d32':'#888'; }
-  if(lbl) lbl.textContent = active ? '✅ מסך שבת קודש — פעיל (שישי+שבת)' : '⏸ מסך שבת קודש — כבוי';
-  if(bgUrl){
-    document.getElementById('shabbat-bg-url').value = bgUrl;
-    document.getElementById('shabbat-bg-img').src = bgUrl;
-    document.getElementById('shabbat-bg-preview').style.display = 'block';
-  }
-  if(pad){
-    document.getElementById('sh-pad-top').value    = pad.top    ??28;
-    document.getElementById('sh-pad-right').value  = pad.right  ??8;
-    document.getElementById('sh-pad-bottom').value = pad.bottom ??14;
-    document.getElementById('sh-pad-left').value   = pad.left   ??35;
-  }
-}
-
-window.previewShabbatBg = url => {
-  const wrap = document.getElementById('shabbat-bg-preview');
-  const img  = document.getElementById('shabbat-bg-img');
-  if(url){ img.src=url; wrap.style.display='block'; }
-  else   { wrap.style.display='none'; }
-};
-
-window.toggleShabbatScreen = async () => {
-  try{
-    await setDoc(doc(db,'settings','display'),{shabbatScreenActive:!_shabbatScreenActive},{merge:true});
-    toast(!_shabbatScreenActive?'מסך שבת קודש הופעל':'מסך שבת קודש כובה','ok');
-  }catch(e){ toast('שגיאה','err'); }
-};
-
-window.saveShabbatScreenSettings = async () => {
-  const url = document.getElementById('shabbat-bg-url').value.trim();
-  const padTop    = document.getElementById('sh-pad-top').value||'28';
-  const padRight  = document.getElementById('sh-pad-right').value||'8';
-  const padBottom = document.getElementById('sh-pad-bottom').value||'14';
-  const padLeft   = document.getElementById('sh-pad-left').value||'35';
-  try{
-    await setDoc(doc(db,'settings','display'),{
-      shabbatScreenBg:url,
-      shabbatScreenActive:_shabbatScreenActive,
-      shabbatPad:{top:+padTop,right:+padRight,bottom:+padBottom,left:+padLeft}
-    },{merge:true});
-    toast('נשמר','ok');
-  }catch(e){ toast('שגיאה','err'); }
-};
-
-window.clearShabbatBg = async () => {
-  try{
-    await setDoc(doc(db,'settings','display'),{shabbatScreenBg:''},{merge:true});
-    document.getElementById('shabbat-bg-url').value='';
-    document.getElementById('shabbat-bg-preview').style.display='none';
-    toast('רקע הוסר','ok');
-  }catch(e){ toast('שגיאה','err'); }
-};
-
-// ── ImgBB upload for screen H background ──
-const IMGBB_KEY = 'ec3f4180638be4d3f0db5195ad042ce9';
-window.uploadShabbatBgToImgBB = async (input) => {
-  const file = input.files[0];
-  if(!file) return;
-  const statusEl = document.getElementById('shabbat-bg-upload-status');
-  statusEl.style.display = 'block';
-  statusEl.textContent = '⏳ מעלה תמונה...';
-  statusEl.style.color = 'var(--muted)';
-  const formData = new FormData();
-  formData.append('image', file);
-  try {
-    const res = await fetch(`https://api.imgbb.com/1/upload?key=${IMGBB_KEY}`, {method:'POST', body:formData});
-    const data = await res.json();
-    if(data.success){
-      const url = data.data.url; // direct link (no watermark)
-      document.getElementById('shabbat-bg-url').value = url;
-      previewShabbatBg(url);
-      statusEl.textContent = '✅ הועלה — שומר...';
-      statusEl.style.color = '#2e7d32';
-      input.value = '';
-      // שמור אוטומטית ל-Firebase אחרי העלאה מוצלחת
-      try {
-        await setDoc(doc(db,'settings','display'), {shabbatScreenBg: url}, {merge:true});
-        statusEl.textContent = '✅ הועלה ונשמר בהצלחה!';
-        toast('תמונת רקע נשמרה','ok');
-      } catch(e2) {
-        statusEl.textContent = '✅ הועלה — לחץ שמור כדי לשמור';
-      }
-    } else {
-      throw new Error(data.error?.message || 'upload failed');
-    }
-  } catch(e) {
-    statusEl.textContent = '❌ שגיאה בהעלאה: ' + e.message;
-    statusEl.style.color = 'var(--danger)';
-    console.error('ImgBB upload error:', e);
-  }
-};
-
 // ── Toggle halakha screen ──
 let _halakhaActive = true;
 function applyHalakhaUi(active){
@@ -1677,6 +1590,137 @@ window.toggleAliyotScreen = async () => {
     await setDoc(doc(db,'settings','display'),{aliyotActive:!_aliyotActive},{merge:true});
     toast(!_aliyotActive ? 'מסך עליות הופעל':'מסך עליות כובה','ok');
   }catch(e){ toast('שגיאה','err'); }
+};
+
+let _shabbatHActive = true;
+function applyShabbatHUi(active, d={}){
+  _shabbatHActive = active;
+  const wrap = document.getElementById('shabbatHToggleWrap');
+  const txt  = document.getElementById('shabbatHTxt');
+  const lbl  = document.getElementById('shabbatHScreenLabel');
+  if(!wrap) return;
+  wrap.classList.toggle('on', active);
+  if(txt) txt.textContent = active ? 'פעיל' : 'כבוי';
+  if(txt) txt.style.color = active ? '#2e7d32' : '#888';
+  if(lbl) lbl.textContent = active ? '✅ מסך שבת קודש — פעיל (שישי ושבת)' : '⏸ מסך שבת קודש — כבוי';
+  // Populate position fields
+  const fields = {
+    'shH-parasha-top': d.shH_parasha_top,
+    'shH-parasha-left': d.shH_parasha_left,
+    'shH-haftara-top': d.shH_haftara_top,
+    'shH-haftara-left': d.shH_haftara_left,
+    'shH-candles-top': d.shH_candles_top,
+    'shH-candles-left': d.shH_candles_left,
+    'shH-havdalah-top': d.shH_havdalah_top,
+    'shH-havdalah-left': d.shH_havdalah_left,
+  };
+  Object.entries(fields).forEach(([id, val])=>{
+    const el = document.getElementById(id);
+    if(el && val!=null) el.value = val;
+  });
+  // Background image
+  if(d.shH_bgUrl){
+    const urlEl = document.getElementById('shH-bg-url');
+    if(urlEl) urlEl.value = d.shH_bgUrl;
+    shHBgUrlPreview(d.shH_bgUrl);
+  }
+  if(d.shH_bgDim != null){
+    const dimEl = document.getElementById('shH-bg-dim');
+    const dimVal = document.getElementById('shH-dim-val');
+    if(dimEl) dimEl.value = d.shH_bgDim;
+    if(dimVal) dimVal.textContent = d.shH_bgDim;
+  }
+}
+window.toggleShabbatHScreen = async () => {
+  try{
+    await setDoc(doc(db,'settings','display'),{shabbatHScreenActive:!_shabbatHActive},{merge:true});
+    toast(!_shabbatHActive ? 'מסך שבת קודש הופעל':'מסך שבת קודש כובה','ok');
+  }catch(e){ toast('שגיאה','err'); }
+};
+window.saveShabbatHSettings = async () => {
+  const get = id => { const el=document.getElementById(id); return el&&el.value!==''?parseInt(el.value):null; };
+  const updates = {
+    shH_parasha_top:  get('shH-parasha-top'),
+    shH_parasha_left: get('shH-parasha-left'),
+    shH_haftara_top:  get('shH-haftara-top'),
+    shH_haftara_left: get('shH-haftara-left'),
+    shH_candles_top:  get('shH-candles-top'),
+    shH_candles_left: get('shH-candles-left'),
+    shH_havdalah_top: get('shH-havdalah-top'),
+    shH_havdalah_left:get('shH-havdalah-left'),
+  };
+  // Remove nulls
+  Object.keys(updates).forEach(k=>{ if(updates[k]==null) delete updates[k]; });
+  try{
+    await setDoc(doc(db,'settings','display'),updates,{merge:true});
+    toast('הגדרות מסך שבת קודש נשמרו','ok');
+  }catch(e){ toast('שגיאה','err'); }
+};
+
+// ── Screen H — רקע ──
+let _shHUploadedBgUrl = '';
+document.addEventListener('change', e=>{
+  if(e.target.id==='shH-bg-file' && e.target.files[0]) uploadShabbatHBg(e.target.files[0]);
+});
+
+window.shHBgUrlPreview = (url) => {
+  const p = document.getElementById('shH-bg-url-preview');
+  if(!p) return;
+  if(url){ p.style.backgroundImage=`url('${url}')`; p.className='bg-prev show'; }
+  else   { p.className='bg-prev'; }
+};
+document.addEventListener('input', e=>{
+  if(e.target.id==='shH-bg-url') shHBgUrlPreview(e.target.value.trim());
+});
+
+window.uploadShabbatHBg = async (file) => {
+  if(!file) return;
+  const st = document.getElementById('shH-upload-status');
+  const prev = document.getElementById('shH-bg-upload-preview');
+  st.textContent = 'מעלה...';
+  try{
+    const form = new FormData();
+    form.append('image', file);
+    form.append('key', IMGBB_API_KEY);
+    const res = await fetch('https://api.imgbb.com/1/upload', {method:'POST', body:form});
+    const json = await res.json();
+    if(!json.success) throw new Error(json.error?.message||'שגיאת ImgBB');
+    const url = json.data.url;
+    _shHUploadedBgUrl = url;
+    st.textContent = '✓ הועלה';
+    prev.style.backgroundImage=`url('${url}')`;
+    prev.className='bg-prev show';
+    // Also fill URL field
+    const urlEl = document.getElementById('shH-bg-url');
+    if(urlEl){ urlEl.value = url; shHBgUrlPreview(url); }
+  } catch(e){
+    st.textContent = '❌ שגיאה: '+e.message;
+    toast('שגיאת העלאה: '+e.message,'err');
+  }
+};
+
+window.saveShabbatHBg = async () => {
+  const urlEl = document.getElementById('shH-bg-url');
+  const url = (urlEl?.value||'').trim() || _shHUploadedBgUrl;
+  const dim = parseInt(document.getElementById('shH-bg-dim')?.value||'0');
+  if(!url){ toast('אין URL לשמור','err'); return; }
+  try{
+    await setDoc(doc(db,'settings','display'),{shH_bgUrl:url, shH_bgDim:dim},{merge:true});
+    toast('רקע מסך שבת קודש נשמר','ok');
+  } catch(e){ toast('שגיאה','err'); }
+};
+
+window.clearShabbatHBg = async () => {
+  try{
+    await setDoc(doc(db,'settings','display'),{shH_bgUrl:'', shH_bgDim:0},{merge:true});
+    const urlEl = document.getElementById('shH-bg-url');
+    if(urlEl) urlEl.value = '';
+    shHBgUrlPreview('');
+    const prev = document.getElementById('shH-bg-upload-preview');
+    if(prev){ prev.style.backgroundImage=''; prev.className='bg-prev'; }
+    _shHUploadedBgUrl = '';
+    toast('רקע הוסר','ok');
+  } catch(e){ toast('שגיאה','err'); }
 };
 
 window.saveCycleSettings=async()=>{
