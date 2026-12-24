@@ -342,6 +342,9 @@
   body.theme-light .halakha-body{background:rgba(255,255,255,.7);border-color:rgba(122,90,16,.3);}
   body.theme-light .halakha-text{color:var(--text-bright);}
 
+  /* ── Screen I — חגים ומועדים (תמונה במסך מלא) ── */
+  #screenI{background:#000 center/cover no-repeat;}
+
   /* ── Screen H — שבת קודש (נתוני שבת) ── */
   #screenH{
     background:#ffffff;
@@ -548,7 +551,7 @@ const CYCLE_C_MS = 20000;  // default — מסך C
 const CYCLE_D_MS = 20000;  // default — מסך D (ספירת העומר)
 const CYCLE_E_MS = 25000;  // default — מסך E (ספרי תורה)
 // Dynamic values loaded from Firebase:
-let CYCLES={A:20000,B:20000,C:20000,D:20000,E:25000,F:25000,G:30000,H:25000};
+let CYCLES={A:20000,B:20000,C:20000,D:20000,E:25000,F:25000,G:30000,H:25000,I:25000};
 
 const DAYS_HE = ['יום ראשון','יום שני','יום שלישי','יום רביעי','יום חמישי','יום שישי','שבת קודש'];
 const WEEKDAY_PRAYERS = [{key:'shacharit',label:'שחרית'},{key:'mincha',label:'מנחה'},{key:'arvit',label:'ערבית'}];
@@ -684,6 +687,15 @@ async function fetchHebcal() {
 
     if(ev.items){
       const todayStr = `${yyyy}-${mm}-${dd}`;
+      // לצורך מסך החגים (I): שמירת כל המועדים; בתחילת ינואר מצרפים את השנה הקודמת (חנוכה שמתפרסת על פני שתי שנים)
+      window._holEvItems = ev.items;
+      if(d.getMonth()===0 && d.getDate()<=10){
+        try{
+          const prev = await(await fetch(evUrl.replace(`year=${yyyy}`,`year=${yyyy-1}`))).json();
+          if(prev.items) window._holEvItems = prev.items.concat(ev.items);
+        }catch(e){ console.warn('prev-year holidays',e); }
+      }
+      applyHolidayScreen();
       const todayItems = ev.items.filter(i => {
         const dt = (i.date || '').slice(0,10);
         return dt === todayStr;
@@ -884,7 +896,11 @@ onSnapshot(doc(db,'settings','display'), snap=>{
   if(d.cycle_F) CYCLES.F=d.cycle_F*1000;
   if(d.cycle_G) CYCLES.G=d.cycle_G*1000;
   if(d.cycle_H) CYCLES.H=d.cycle_H*1000;
-  if(d.cycleSeconds && !d.cycle_A) ['A','B','C','D','E','F','G','H'].forEach(k=>CYCLES[k]=d.cycleSeconds*1000);
+  if(d.cycle_I) CYCLES.I=d.cycle_I*1000;
+  if(d.cycleSeconds && !d.cycle_A) ['A','B','C','D','E','F','G','H','I'].forEach(k=>CYCLES[k]=d.cycleSeconds*1000);
+
+  // Screen I — חגים ומועדים (הדלקה/כיבוי)
+  document.getElementById('screenI').setAttribute('data-holiday-enabled', d.holidayScreenActive!==false ? 'true':'false');
 
   // Screen F — עליות לתורה
   const screenF = document.getElementById('screenF');
@@ -1306,7 +1322,7 @@ setInterval(checkOnline, 30000); // background check every 30s
 checkOnline();
 
 // ── Master rotation ──
-const allScreenIds=['screenA','screenB','screenC','screenD','screenE','screenF','screenG','screenH'];
+const allScreenIds=['screenA','screenB','screenC','screenD','screenE','screenF','screenG','screenH','screenI'];
 let rotation=[],rotIdx=0,rotTimer=null;
 
 function isOmerDisplayTime(){
@@ -1331,7 +1347,98 @@ function buildRotation(){
   // Screen H — שבת קודש
   const dayH=new Date().getDay();
   if((dayH===5||dayH===6) && document.getElementById('screenH').getAttribute('data-shabbat-h-active')==='true') rotation.push('screenH');
+  // Screen I — חגים ומועדים (רק ביום מועד שהוגדרה לו תמונה)
+  applyHolidayScreen();
+  if(document.getElementById('screenI').getAttribute('data-holiday-active')==='true') rotation.push('screenI');
 }
+
+// ── Screen I — חגים ומועדים ──
+// התאמה בין פריטי Hebcal (עברית/אנגלית) למפתחות הרשימה שבמסך הניהול.
+// [מפתח, ביטוי, (אופציונלי) ביטוי נוסף שחייב להתקיים]
+const HOLIDAY_SINGLES=[
+  ['selichot',        /סליחות|selichot/],
+  ['erev_rosh_hashana',/ערב ראש השנה|erev rosh hashana/],
+  ['tzom_gedaliah',   /גדליה|gedaliah/],
+  ['erev_yom_kippur', /ערב יום כפור|erev yom kippur/],
+  ['yom_kippur',      /יום כפור|yom kippur/],
+  ['erev_sukkot',     /ערב סוכות|erev sukkot/],
+  ['shmini_atzeret',  /שמיני עצרת|shmini atzeret/],
+  ['simchat_torah',   /שמחת תורה|simchat torah/],
+  ['asara_btevet',    /עשרה בטבת|asara b ?tevet/],
+  ['tu_bishvat',      /טו בשבט|tu ?bi?shvat/],
+  ['taanit_esther',   /תענית אסתר|taanit esther/],
+  ['purim_katan',     /פורים קטן|purim katan/],
+  ['erev_purim',      /ערב פורים|erev purim/],
+  ['shushan_purim',   /שושן פורים|shushan purim/],
+  ['purim',           /פורים|purim/],
+  ['erev_pesach',     /ערב פסח|erev pesach/],
+  ['taanit_bechorot', /בכורות|bechorot/],
+  ['lag_baomer',      /לג בעומר|lag ba ?omer/],
+  ['pesach_sheni',    /פסח שני|pesach sheni/],
+  ['erev_shavuot',    /ערב שבועות|erev shavuot/],
+  ['tzom_tammuz',     /צום תמוז|tzom tam+uz|שבעה עשר בתמוז|יז בתמוז/],
+  ['erev_tisha_bav',  /ערב תשעה באב|erev tisha/],
+  ['tisha_bav',       /תשעה באב|tisha b/],
+  ['tu_bav',          /טו באב|tu b ?av/],
+  ['shabbat_shekalim',/שקלים|shekalim/,  /שבת|shabbat/],
+  ['shabbat_zachor',  /זכור|zachor/,     /שבת|shabbat/],
+  ['shabbat_parah',   /פרה|parah/,       /שבת|shabbat/],
+  ['shabbat_hachodesh',/החודש|hachodesh/,/שבת|shabbat/],
+  ['shabbat_hagadol', /הגדול|hagadol/,   /שבת|shabbat/],
+  ['shabbat_shuva',   /שובה|shuva/,      /שבת|shabbat/],
+  ['shabbat_chazon',  /חזון|chazon/,     /שבת|shabbat/],
+  ['shabbat_nachamu', /נחמו|nachamu/,    /שבת|shabbat/],
+];
+// מועדים מרובי ימים — מספר היום נקבע לפי רצף הימים ב-Hebcal (לא לפי הטקסט)
+// [שורש, ביטוי, ביטוי החרגה, מקסימום ימים]
+const HOLIDAY_MULTI=[
+  ['rosh_hashana',/ראש השנה|rosh hashana/, /ערב|erev|בהמות|behemot/, 2],
+  ['sukkot',      /סוכות|sukkot/,          /ערב|erev/,               7],
+  ['pesach',      /פסח|pesach/,            /ערב|erev|שני|sheni/,     8],
+  ['shavuot',     /שבועות|shavuot/,        /ערב|erev/,               2],
+  ['chanukah',    /חנוכה|chanukah|hanukkah/, null,                   9],
+];
+const holNorm=s=>(s||'').toLowerCase().replace(/[\u0591-\u05C7]/g,'').replace(/[׳״'"”“’‘`]/g,'').replace(/[.,:()\-–]/g,' ').replace(/\s+/g,' ').trim();
+const holDayNum=s=>Date.UTC(+s.slice(0,4),+s.slice(5,7)-1,+s.slice(8,10))/864e5;
+function holMatch(it){
+  const t=holNorm((it.title||'')+' '+(it.hebrew||''));
+  for(const [k,re,need] of HOLIDAY_SINGLES){ if(re.test(t)&&(!need||need.test(t))) return {key:k}; }
+  for(const [root,re,ex,max] of HOLIDAY_MULTI){ if(re.test(t)&&!(ex&&ex.test(t))) return {root,max}; }
+  return null;
+}
+function holKeysForDate(items,dateStr){
+  const matched=(items||[]).filter(i=>i.category==='holiday'||i.category==='minor')
+    .map(i=>({m:holMatch(i),d:(i.date||'').slice(0,10),t:i.title||i.hebrew})).filter(x=>x.m&&x.d);
+  const keys=[];
+  matched.filter(x=>x.d===dateStr).forEach(x=>{
+    if(x.m.key){ keys.push(x.m.key); return; }
+    const days=new Set(matched.filter(y=>y.m.root===x.m.root).map(y=>holDayNum(y.d)));
+    let n=1,p=holDayNum(dateStr)-1;
+    while(days.has(p)){ n++; p--; }
+    if(n<=x.m.max) keys.push(x.m.root+'_'+n);
+  });
+  return keys;
+}
+function applyHolidayScreen(){
+  const el=document.getElementById('screenI'); if(!el) return;
+  const now=new Date();
+  const ds=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')}`;
+  const keys=holKeysForDate(window._holEvItems,ds);
+  const imgs=window._holidayImages||{};
+  const k=keys.find(k=>imgs[k]);
+  if(k && el.getAttribute('data-holiday-enabled')!=='false'){
+    const url=imgs[k];
+    if(el.dataset.url!==url){ el.dataset.url=url; el.style.backgroundImage=`url("${url.replace(/"/g,'%22')}")`; }
+    el.setAttribute('data-holiday-active','true');
+  } else {
+    el.setAttribute('data-holiday-active','false');
+  }
+}
+onSnapshot(doc(db,'settings','holidayImages'), snap=>{
+  window._holidayImages = (snap.exists() && snap.data().images) || {};
+  applyHolidayScreen();
+  buildRotation();
+});
 
 // ── Sefaria: הלכה יומית ──
 async function fetchHalakhaYomit(){
@@ -1590,6 +1697,9 @@ onSnapshot(query(collection(db,'aliyot'),orderBy('date','desc')), snap=>{
     <div class="sh-item-value sh-time" id="sh-havdalah-val">--:--</div>
   </div>
 </div>
+
+<!-- SCREEN I — חגים ומועדים -->
+<div id="screenI" class="screen" data-holiday-active="false" data-holiday-enabled="true"></div>
 
 <!-- SCREEN F — עליות לתורה -->
 <div id="screenF" class="screen" data-aliyot-active="true">

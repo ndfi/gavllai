@@ -154,6 +154,7 @@ input[type=checkbox]{position:absolute;opacity:0;width:0;height:0;}
     <button class="tab-btn" data-tab="custom">✨ מסכים</button>
     <button class="tab-btn" data-tab="sefer">📜 ספרי תורה</button>
     <button class="tab-btn" data-tab="aliyot">📖 עליות לתורה</button>
+    <button class="tab-btn" data-tab="holidayimgs">🎉 חגים ומועדים</button>
     <button class="tab-btn" data-tab="settings">⚙️ הגדרות</button>
     <button class="tab-btn" data-tab="export">📋 ייצוא הודעה</button>
   </div>
@@ -500,6 +501,27 @@ input[type=checkbox]{position:absolute;opacity:0;width:0;height:0;}
     </div>
   </div>
 
+  <!-- HOLIDAY IMAGES (screen I) -->
+  <div id="tab-holidayimgs" class="tab-panel">
+    <div class="card">
+      <div class="card-header"><div class="ch-icon">🎉</div><div><h2>מסך חגים ומועדים</h2><p>תמונה במסך מלא שתוצג ביום המועד, לפי לוח Hebcal</p></div></div>
+      <div class="card-body">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;">
+          <div><div style="font-weight:700;font-size:.95rem;" id="holidayScreenLabel">טוען...</div></div>
+          <label style="display:flex;align-items:center;gap:10px;cursor:pointer;">
+            <div class="toggle-wrap" id="holidayToggleWrap" onclick="toggleHolidayScreen()"><div class="toggle-knob" id="holidayToggleKnob"></div></div>
+            <span id="holidayToggleTxt" style="font-weight:800;font-size:1rem;">כבוי</span>
+          </label>
+        </div>
+        <div style="font-size:.8rem;color:var(--muted);margin-top:10px;line-height:1.6;">הדבק קישור לתמונה ליד כל מועד. המסך יוצג בסיבוב רק ביום שבו המועד חל <b>ורק אם הוזן לו קישור</b>. מועד ללא קישור — לא יוצג. ימים שלא קיימים בלוח השנה שלכם (למשל יום שמיני של פסח בארץ ישראל) פשוט לא יופיעו.</div>
+      </div>
+    </div>
+    <div id="holImgGroups"></div>
+    <div style="position:sticky;bottom:10px;z-index:50;">
+      <button class="btn btn-primary" onclick="saveHolidayImages()" style="width:100%;box-shadow:0 4px 16px rgba(0,0,0,.25);">💾 שמור את כל התמונות</button>
+    </div>
+  </div>
+
   <!-- SETTINGS -->
   <div id="tab-settings" class="tab-panel">
     <div class="card">
@@ -651,6 +673,7 @@ input[type=checkbox]{position:absolute;opacity:0;width:0;height:0;}
           <div class="cycle-row" data-screen="F" data-label="מסך F — עליות לתורה"></div>
           <div class="cycle-row" data-screen="G" data-label="מסך G — הלכה יומית"></div>
           <div class="cycle-row" data-screen="H" data-label="מסך H — שבת קודש"></div>
+          <div class="cycle-row" data-screen="I" data-label="מסך I — חגים ומועדים"></div>
         </div>
         <button class="btn btn-primary" onclick="saveCycleSettings()" style="margin-top:16px;">💾 שמור הכל</button>
       </div>
@@ -906,6 +929,7 @@ onSnapshot(doc(db,'settings','display'),snap=>{
   applyAliyotUi(d.aliyotActive!==false);
   applyHalakhaUi(d.halakhaActive!==false);
   applyShabbatHUi(d.shabbatHScreenActive!==false, d);
+  applyHolidayUi(d.holidayScreenActive!==false);
   buildCycleRows(d);
   // Load omer bg
   if(d.omerBgUrl !== undefined){
@@ -1406,8 +1430,8 @@ window.toggleAutoRefresh = async () => {
 };
 
 
-const SCREEN_LABELS={A:'מסך A — זמני תפילות שבת',B:'מסך B — זמני תפילות שבועי',C:'מסך C — מסכים מותאמים',D:'מסך D — ספירת העומר',E:'מסך E — ספרי תורה',F:'מסך F — עליות לתורה',G:'מסך G — הלכה יומית',H:'מסך H — שבת קודש'};
-const CYCLE_DEFAULTS={A:20,B:20,C:20,D:20,E:25,F:25,G:30,H:25};
+const SCREEN_LABELS={A:'מסך A — זמני תפילות שבת',B:'מסך B — זמני תפילות שבועי',C:'מסך C — מסכים מותאמים',D:'מסך D — ספירת העומר',E:'מסך E — ספרי תורה',F:'מסך F — עליות לתורה',G:'מסך G — הלכה יומית',H:'מסך H — שבת קודש',I:'מסך I — חגים ומועדים'};
+const CYCLE_DEFAULTS={A:20,B:20,C:20,D:20,E:25,F:25,G:30,H:25,I:25};
 
 function buildCycleRows(data={}){
   document.querySelectorAll('.cycle-row').forEach(row=>{
@@ -1723,9 +1747,99 @@ window.clearShabbatHBg = async () => {
   } catch(e){ toast('שגיאה','err'); }
 };
 
+// ── Screen I — חגים ומועדים ──
+const HOL_ORD=['א׳','ב׳','ג׳','ד׳','ה׳','ו׳','ז׳','ח׳'];
+const HOL_CANDLES=['ראשון','שני','שלישי','רביעי','חמישי','שישי','שביעי','שמיני'];
+const HOL_GROUPS=[
+  {title:'🍎 תשרי', items:[
+    ['selichot','ליל סליחות'],['erev_rosh_hashana','ערב ראש השנה'],
+    ['rosh_hashana_1','ראש השנה — יום א׳'],['rosh_hashana_2','ראש השנה — יום ב׳'],
+    ['tzom_gedaliah','צום גדליה'],['erev_yom_kippur','ערב יום כיפור'],['yom_kippur','יום כיפור'],
+    ['erev_sukkot','ערב סוכות'],
+    ...HOL_ORD.slice(0,7).map((o,i)=>['sukkot_'+(i+1),'סוכות — יום '+o+(i===0?'':i===6?' (הושענא רבה)':i>=2?' (חול המועד)':' (בחו״ל)')]),
+    ['shmini_atzeret','שמיני עצרת'],['simchat_torah','שמחת תורה']]},
+  {title:'🕎 חנוכה', items:[
+    ...HOL_CANDLES.map((n,i)=>['chanukah_'+(i+1),'חנוכה — נר '+n]),
+    ['chanukah_9','חנוכה — היום השמיני (יום, אחרי נר שמיני)']]},
+  {title:'❄️ חורף ופורים', items:[
+    ['asara_btevet','עשרה בטבת'],['tu_bishvat','ט״ו בשבט'],['taanit_esther','תענית אסתר'],
+    ['purim_katan','פורים קטן'],['erev_purim','ערב פורים'],['purim','פורים'],['shushan_purim','שושן פורים']]},
+  {title:'🌸 פסח, ספירה ושבועות', items:[
+    ['erev_pesach','ערב פסח'],['taanit_bechorot','תענית בכורות'],
+    ...HOL_ORD.map((o,i)=>['pesach_'+(i+1),'פסח — יום '+o+(i===0?'':i>=2&&i<=5?' (חול המועד)':i===6?' (שביעי של פסח)':i===7?' (אחרון של פסח — בחו״ל)':' (בחו״ל)')]),
+    ['lag_baomer','ל״ג בעומר'],['pesach_sheni','פסח שני'],['erev_shavuot','ערב שבועות'],
+    ['shavuot_1','שבועות — יום א׳'],['shavuot_2','שבועות — יום ב׳ (בחו״ל)']]},
+  {title:'☀️ קיץ', items:[
+    ['tzom_tammuz','י״ז בתמוז'],['erev_tisha_bav','ערב תשעה באב'],['tisha_bav','תשעה באב'],['tu_bav','ט״ו באב']]},
+  {title:'📜 שבתות מיוחדות', items:[
+    ['shabbat_shekalim','שבת שקלים'],['shabbat_zachor','שבת זכור'],['shabbat_parah','שבת פרה'],
+    ['shabbat_hachodesh','שבת החודש'],['shabbat_hagadol','שבת הגדול'],['shabbat_shuva','שבת שובה'],
+    ['shabbat_chazon','שבת חזון'],['shabbat_nachamu','שבת נחמו']]},
+];
+(function buildHolidayImgList(){
+  const wrap=document.getElementById('holImgGroups');
+  if(!wrap) return;
+  wrap.innerHTML=HOL_GROUPS.map(g=>`
+    <div class="card" style="margin-bottom:14px;">
+      <div class="card-header"><div><h2>${g.title}</h2></div></div>
+      <div class="card-body" style="display:flex;flex-direction:column;gap:12px;">
+        ${g.items.map(([k,label])=>`
+          <div class="field" style="margin:0;">
+            <label>${label}</label>
+            <div style="display:flex;align-items:center;gap:10px;">
+              <input type="url" class="hol-img-input" data-key="${k}" placeholder="https://... קישור לתמונה" style="flex:1;direction:ltr;">
+              <div class="hol-thumb" style="width:64px;height:36px;border-radius:6px;border:1px solid var(--border);background:#eee center/cover no-repeat;flex-shrink:0;"></div>
+            </div>
+          </div>`).join('')}
+      </div>
+    </div>`).join('');
+})();
+document.addEventListener('input',e=>{
+  if(!e.target.classList||!e.target.classList.contains('hol-img-input')) return;
+  const t=e.target.parentElement.querySelector('.hol-thumb');
+  const u=e.target.value.trim();
+  t.style.backgroundImage=u?`url("${u.replace(/"/g,'%22')}")`:'';
+});
+onSnapshot(doc(db,'settings','holidayImages'),snap=>{
+  const imgs=(snap.exists()&&snap.data().images)||{};
+  document.querySelectorAll('.hol-img-input').forEach(inp=>{
+    if(document.activeElement===inp) return;
+    inp.value=imgs[inp.dataset.key]||'';
+    inp.dispatchEvent(new Event('input',{bubbles:true}));
+  });
+});
+window.saveHolidayImages=async()=>{
+  const images={};
+  document.querySelectorAll('.hol-img-input').forEach(inp=>{
+    const u=inp.value.trim();
+    if(u) images[inp.dataset.key]=u;
+  });
+  try{
+    await setDoc(doc(db,'settings','holidayImages'),{images});
+    toast('תמונות החגים נשמרו ('+Object.keys(images).length+')','ok');
+  }catch(e){ toast('שגיאה בשמירה','err'); }
+};
+let _holidayActive=true;
+function applyHolidayUi(active){
+  _holidayActive=active;
+  const wrap=document.getElementById('holidayToggleWrap');
+  if(!wrap) return;
+  wrap.classList.toggle('on',active);
+  const txt=document.getElementById('holidayToggleTxt');
+  if(txt){ txt.textContent=active?'פעיל':'כבוי'; txt.style.color=active?'#2e7d32':'#888'; }
+  const lbl=document.getElementById('holidayScreenLabel');
+  if(lbl) lbl.textContent=active?'✅ מסך חגים ומועדים — פעיל':'⏸ מסך חגים ומועדים — כבוי';
+}
+window.toggleHolidayScreen=async()=>{
+  try{
+    await setDoc(doc(db,'settings','display'),{holidayScreenActive:!_holidayActive},{merge:true});
+    toast(!_holidayActive?'מסך חגים הופעל':'מסך חגים כובה','ok');
+  }catch(e){ toast('שגיאה','err'); }
+};
+
 window.saveCycleSettings=async()=>{
   const updates={};
-  ['A','B','C','D','E','F','G','H'].forEach(s=>{
+  ['A','B','C','D','E','F','G','H','I'].forEach(s=>{
     const el=document.getElementById('set-cycle-'+s);
     if(el) updates['cycle_'+s]=parseInt(el.value)||20;
   });
