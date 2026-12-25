@@ -695,7 +695,7 @@ async function fetchHebcal() {
           if(prev.items) window._holEvItems = prev.items.concat(ev.items);
         }catch(e){ console.warn('prev-year holidays',e); }
       }
-      applyHolidayScreen();
+      // (applyHolidayScreen נקרא בסוף הבלוק, אחרי הצגת הכותרת)
       const todayItems = ev.items.filter(i => {
         const dt = (i.date || '').slice(0,10);
         return dt === todayStr;
@@ -727,14 +727,23 @@ async function fetchHebcal() {
       renderTodayInfo(todayHoliday, noTachanun);
 
       // ── Next upcoming holiday ──
-      const futureHol = ev.items.find(i=>
+      let futureHol = ev.items.find(i=>
         i.category==='holiday' && (i.date||'') > todayStr
       );
+      // סוף שנה לועזית: אין עוד מועד השנה → לוקחים את הראשון מהשנה הבאה
+      if(!futureHol){
+        try{
+          const nx = await(await fetch(evUrl.replace(`year=${yyyy}`,`year=${yyyy+1}`))).json();
+          futureHol = (nx.items||[]).find(i=>i.category==='holiday');
+        }catch(e){ console.warn('next-year holiday',e); }
+      }
+      window._todayInfoReady = true;
       if(futureHol){
         window._nextHolidayText = `לקראת: ${futureHol.hebrew||futureHol.title}`;
-        // Re-render to show it
-        renderTodayInfo(todayHoliday, noTachanun);
       }
+      renderTodayInfo(todayHoliday, noTachanun);
+      // מסך חגים (I) — מוגן בנפרד כדי שלעולם לא יפריע לכותרת
+      try{ applyHolidayScreen(); buildRotation(); }catch(e){ console.warn('holiday screen',e); }
     }
   } catch(e){ console.error('Hebcal events error',e); }
 
@@ -783,7 +792,7 @@ function renderTodayInfo(holidayItem, noTachanun, hd) {
     html += `<div class="today-next-holiday">${window._nextHolidayText}</div>`;
   }
 
-  el.innerHTML = html || `<div class="today-next-holiday" style="opacity:.5;">טוען מידע...</div>`;
+  el.innerHTML = html || (window._todayInfoReady ? '' : `<div class="today-next-holiday" style="opacity:.5;">טוען מידע...</div>`);
 }
 
 async function fetchZmanim(yyyy,mm,dd) {
